@@ -700,20 +700,17 @@ model KdsTicket {
 
   stage KdsStage @default(TO_COOK)
 
+  isAddon   Boolean  @default(false)
+  addonLines  Json?
+  lineSnapshot Json?
   createdAt DateTime @default(now())
 
   updatedAt DateTime @updatedAt
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  // One ticket per order per station.
-  //
-  // Example:
-  // Order 100 + KITCHEN
-  // Order 100 + BAR
-  //
-  // Both can exist.
-  @@unique([orderId, station])
+  // There is one main ticket per order/station, while add-on tickets are
+  // historical snapshots and may exist more than once.
   @@index([station, stage])
   @@index([orderId])
 }
