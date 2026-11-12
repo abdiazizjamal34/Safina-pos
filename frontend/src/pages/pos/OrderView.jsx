@@ -931,18 +931,13 @@ const visibleProducts = products.filter((p) => {
   // const removeItem = (idx) => setCartItems(prev => prev.filter((_, i) => i !== idx));
 
   const updateQty = (idx, delta) => {
-    if (currentOrder?.status === ORDER_STATUS.PAID || currentOrder?.status === ORDER_STATUS.CANCELLED) return;
+    const hasPayments = (currentOrder?.payments || []).length > 0;
+    if (hasPayments || currentOrder?.status === ORDER_STATUS.PAID || currentOrder?.status === ORDER_STATUS.CANCELLED) {
+      toast.error('This order cannot be edited after payment has been recorded.');
+      return;
+    }
 
     const item = cartItems[idx];
-    
-    // 👇 ADD THIS: Prevent reducing quantity if the order is already READY
-    if (currentOrder?.status === ORDER_STATUS.READY && delta < 0) {
-      const originalLine = currentOrder.lines.find(l => l.productId === item.productId);
-      if (originalLine && item.quantity <= originalLine.quantity) {
-        toast.error("Cannot reduce items that are already marked READY. You can only add.");
-        return;
-      }
-    }
 
     setCartItems(prev => {
       const next = [...prev];
@@ -953,14 +948,12 @@ const visibleProducts = products.filter((p) => {
   };
 
   const removeItem = (idx) => {
-    if (currentOrder?.status === ORDER_STATUS.PAID || currentOrder?.status === ORDER_STATUS.CANCELLED) return;
-    
-    // 👇 ADD THIS: Prevent removing an item if the order is already READY
-    if (currentOrder?.status === ORDER_STATUS.READY) {
-      toast.error("Cannot remove items that are already marked READY.");
+    const hasPayments = (currentOrder?.payments || []).length > 0;
+    if (hasPayments || currentOrder?.status === ORDER_STATUS.PAID || currentOrder?.status === ORDER_STATUS.CANCELLED) {
+      toast.error('This order cannot be edited after payment has been recorded.');
       return;
     }
-    
+
     setCartItems(prev => prev.filter((_, i) => i !== idx));
   };
 
@@ -2151,8 +2144,6 @@ const handlePay = async () => {
                    const isLocked = currentOrder?.status === ORDER_STATUS.PAID || currentOrder?.status === ORDER_STATUS.CANCELLED;
   
   //  THIS: Check if this specific item is already cooked
-  const originalLine = currentOrder?.lines?.find(l => l.productId === item.productId);
-  const isCooked = currentOrder?.status === ORDER_STATUS.READY && originalLine && item.quantity <= originalLine.quantity;
 
                   return (
                     <div key={idx}

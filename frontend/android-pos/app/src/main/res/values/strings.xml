@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Safina POS</string>
+    <string name="title_activity_main">Safina POS</string>
+    <string name="package_name">com.safina.pos</string>
+    <string name="custom_url_scheme">com.safina.pos</string>
+</resources>
